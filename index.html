@@ -23,6 +23,7 @@
   a.knopf:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
   code { display: block; margin-top: 1rem; padding: .75rem; border-radius: .5rem; background: var(--box);
          font: .85rem/1.4 ui-monospace, Consolas, monospace; word-break: break-all; user-select: all; }
+  #entwurf { white-space: pre-wrap; word-break: break-word; margin: 1rem 0 0; }
   .fehler { color: var(--err); }
   [hidden] { display: none !important; }
 </style>
@@ -30,14 +31,15 @@
 <body>
 <main>
   <section id="ok" hidden>
-    <h1>Claude-App wird geöffnet …</h1>
+    <h1 id="titel">Claude-App wird geöffnet …</h1>
     <p>Falls nichts passiert, nutze den Knopf.</p>
     <a id="knopf" class="knopf" href="#">In Claude-App öffnen</a>
+    <p id="entwurf" hidden></p>
     <code id="link"></code>
   </section>
   <section id="fehler" hidden>
     <h1 class="fehler">Ungültiger Link</h1>
-    <p>Erlaubt sind nur Pfade wie <strong>chat/…</strong>, <strong>cowork/…</strong>, <strong>project/…</strong> oder <strong>code/…</strong> mit Buchstaben, Ziffern, „-“ und „_“.</p>
+    <p>Erlaubt sind nur Pfade wie <strong>chat/…</strong>, <strong>cowork/…</strong>, <strong>project/…</strong> oder <strong>code/…</strong> mit Buchstaben, Ziffern, „-“ und „_“, oder ein T3-Code-Entwurf aus genau <strong>repo</strong> (Besitzer/Name) und <strong>prompt</strong> (höchstens 2000 Zeichen).</p>
   </section>
   <noscript><p>Diese Seite braucht JavaScript.</p></noscript>
 </main>
@@ -49,8 +51,29 @@
     return typeof pfad === "string" && ERLAUBT.test(pfad) ? "claude://claude.ai/" + pfad : null;
   }
 
-  var ziel = baueLink(new URLSearchParams(window.location.search).get("p"));
+  // T3 Code: nur ein neuer Chat-Entwurf aus Repo und Prompt. Das Ziel steht fest, beide Werte werden kodiert.
+  var REPO = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/(?!\.+$)[A-Za-z0-9._-]{1,100}$/;
+  // Unsichtbare Zeichen könnten im Entwurf etwas verstecken; nur Tabulator und Zeilenumbruch sind erlaubt.
+  var UNSICHTBAR = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180F\u200B-\u200F\u2028-\u202E\u2060-\u206F\u3164\uFE00-\uFE0E\uFEFF\uFFA0\uFFF0-\uFFFF\u{1BCA0}-\u{1BCA3}\u{1D173}-\u{1D17A}\u{E0000}-\u{E0FFF}]/u;
+
+  function baueT3Link(parameter) {
+    var namen = Array.from(parameter.keys()).sort().join();
+    var repo = parameter.get("repo"), prompt = parameter.get("prompt");
+    if (namen !== "prompt,repo" || !REPO.test(repo)) return null;
+    if (!prompt.trim() || prompt.length > 2000 || UNSICHTBAR.test(prompt)) return null;
+    return "t3code://new?repo=" + encodeURIComponent(repo) + "&prompt=" + encodeURIComponent(prompt);
+  }
+
+  var parameter = new URLSearchParams(window.location.search);
+  var ziel = parameter.has("p") ? baueLink(parameter.get("p")) : baueT3Link(parameter);
   if (ziel) {
+    if (!parameter.has("p")) {
+      document.title = "In T3 Code öffnen";
+      document.getElementById("titel").textContent = "T3 Code wird geöffnet …";
+      document.getElementById("knopf").textContent = "In T3 Code öffnen";
+      document.getElementById("entwurf").textContent = parameter.get("repo") + ": " + parameter.get("prompt");
+      document.getElementById("entwurf").hidden = false;
+    }
     document.getElementById("knopf").href = ziel;
     document.getElementById("link").textContent = ziel;
     document.getElementById("ok").hidden = false;
