@@ -52,9 +52,9 @@
   }
 
   // T3 Code: nur ein neuer Chat-Entwurf aus Repo und Prompt. Das Ziel steht fest, beide Werte werden kodiert.
-  var REPO = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/(?!\.+$)[A-Za-z0-9._-]{1,100}$/;
+  var REPO = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/(?!\.+(?:git)?$)[A-Za-z0-9._-]{1,100}$/;
   // Unsichtbare Zeichen könnten im Entwurf etwas verstecken; nur Tabulator und Zeilenumbruch sind erlaubt.
-  var UNSICHTBAR = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180F\u200B-\u200F\u2028-\u202E\u2060-\u206F\u3164\uFE00-\uFE0E\uFEFF\uFFA0\uFFF0-\uFFFF\u{1BCA0}-\u{1BCA3}\u{1D173}-\u{1D17A}\u{E0000}-\u{E0FFF}]/u;
+  var UNSICHTBAR = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180F\u200B-\u200F\u2028-\u202E\u2060-\u206F\u2800\u3164\uFE00-\uFE0E\uFEFF\uFFA0\uFFF0-\uFFFF\u{1BCA0}-\u{1BCA3}\u{1D159}\u{1D173}-\u{1D17A}\u{E0000}-\u{E0FFF}]/u;
 
   function baueT3Link(parameter) {
     var namen = Array.from(parameter.keys()).sort().join();

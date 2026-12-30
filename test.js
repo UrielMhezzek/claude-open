@@ -25,13 +25,18 @@ const fälle = [
   ["?repo=octocat/a&prompt=" + "x".repeat(2000), "t3code://new?repo=octocat%2Fa&prompt=" + "x".repeat(2000)],
   ["?repo=octocat/a&prompt=" + "x".repeat(2001), null],
   ["?repo=octocat/a", null], ["?prompt=x", null], ["?repo=octocat/a&prompt=", null], ["?repo=octocat/a&prompt=%20%0A", null],
-  ["?repo=&prompt=x", null], ["?repo=octocat&prompt=x", null], ["?repo=octocat/a/b&prompt=x", null], ["?repo=octocat/..&prompt=x", null],
+  ["?repo=&prompt=x", null], ["?repo=octocat&prompt=x", null], ["?repo=octocat/a/b&prompt=x", null], ["?repo=octocat/..&prompt=x", null], ["?repo=octocat/.git&prompt=x", null],
   ["?repo=https://evil.com/a&prompt=x", null], ["?repo=evil.com/a&prompt=x", null], ["?repo=octocat/a%0A&prompt=x", null],
   ["?repo=octocat/a?x&prompt=x", null], ["?repo=octocat/a%23x&prompt=x", null], ["?repo=-a/b&prompt=x", null],
   ["?repo=octocat/a&repo=octocat/b&prompt=x", null], ["?repo=octocat/a&prompt=x&prompt=y", null],
   ["?repo=octocat/a&prompt=x&pr=1", null], ["?repo=octocat/a&prompt=x&model=y", null], ["?repo=octocat/a&prompt=x&url=https://evil.com", null],
   ["?repo=octocat/a&prompt=x%00", null], ["?repo=octocat/a&prompt=x%E2%80%8By", null], ["?repo=octocat/a&prompt=x%E2%80%AEy", null],
   ["?repo=octocat/a&prompt=x%F3%A0%81%81", null], ["?repo=octocat/a&prompt=x%FF", null],
+  // Je Bereich der unsichtbaren und leeren Zeichen eines
+  ...["\r", "\u007F", "\u00AD", "\u200E", "\u2028", "\u2060", "\u2066", "\u2800", "\u3164", "\uFE00", "\uFEFF", "\uFFFC", "\u{1D159}", "\u{1D173}", "\u{E0100}"]
+    .map(z => ["?repo=octocat/a&prompt=x" + encodeURIComponent(z) + "y", null]),
+  ["?repo=" + "a".repeat(39) + "/" + "b".repeat(100) + "&prompt=x", "t3code://new?repo=" + "a".repeat(39) + "%2F" + "b".repeat(100) + "&prompt=x"],
+  ["?repo=" + "a".repeat(40) + "/b&prompt=x", null], ["?repo=a/" + "b".repeat(101) + "&prompt=x", null],
   // p hat Vorrang und führt nie zu T3
   ["?p=chat/abc&repo=octocat/a&prompt=x", "claude://claude.ai/chat/abc"], ["?p=evil&repo=octocat/a&prompt=x", null], ["?p=&repo=octocat/a&prompt=x", null],
 ];
